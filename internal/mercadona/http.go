@@ -140,6 +140,9 @@ func (c *Client) request(ctx context.Context, method, path, wh, token string, bo
 			}
 			return h, HTTPError{code, reason}
 		}
+		if actual := h.Get("X-Customer-Wh"); wh != "" && !search && actual != "" && actual != wh {
+			return h, errors.New("warehouse changed, set the postal code again and review current state")
+		}
 		if dst, ok := out.(*[]byte); ok {
 			*dst = data
 		} else if out != nil && json.Unmarshal(data, out) != nil {

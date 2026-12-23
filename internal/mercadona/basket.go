@@ -132,8 +132,9 @@ func (c *Client) Price(ctx context.Context, wh string, items []Item) (Summary, e
 	if e != nil {
 		return Summary{}, e
 	}
-	if len(result.Lines) != len(items) {
-		return Summary{}, errors.New("basket response missing items")
+	result.ID = cart.ID
+	if !equalAmounts(cart, result) {
+		return Summary{}, errors.New("basket contents changed, review quantities")
 	}
 	return result.Summary()
 }

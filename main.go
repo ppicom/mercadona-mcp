@@ -19,6 +19,20 @@ type app struct {
 
 func (a *app) server() *mcp.Server {
 	s := mcp.NewServer(&mcp.Implementation{Name: "mercadona-mcp", Version: version}, nil)
+	active := make(chan struct{}, 1)
+	s.AddReceivingMiddleware(func(next mcp.MethodHandler) mcp.MethodHandler {
+		return func(ctx context.Context, method string, req mcp.Request) (mcp.Result, error) {
+			if method == "tools/call" {
+				select {
+				case active <- struct{}{}:
+					defer func() { <-active }()
+				case <-ctx.Done():
+					return nil, ctx.Err()
+				}
+			}
+			return next(ctx, method, req)
+		}
+	})
 	for op, d := range map[string]string{"login": "Open Chrome for user sign-in", "logout": "Delete the local session", "status": "Check if a session is stored"} {
 		tool(s, op, d, func(ctx context.Context, _ empty) (any, error) { return a.auth(ctx, op) })
 	}

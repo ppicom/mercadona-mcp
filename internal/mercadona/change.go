@@ -106,7 +106,7 @@ func (ed Edit) apply(cart Cart, products map[string]Product) (Cart, map[string]s
 	}
 	partial := ed.Mode == "add"
 	if ed.Partial != nil {
-		partial = *ed.Partial
+		partial = *ed.Partial && ed.Mode != "replace"
 	}
 	old := cart.index()
 	next := cart

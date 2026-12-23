@@ -20,6 +20,9 @@ func TestListOperations(t *testing.T) {
 	} {
 		called := false
 		c := Client{Store: &fakeStore{s: Session{"account", "token", "refresh"}}, Transport: transport(func(r *http.Request) (*http.Response, error) {
+			if r.Method == "GET" && r.URL.Path == "/api/products/42/" {
+				return response(200, `{"id":"42","published":true,"limit":5,"price_instructions":{"min_bunch_amount":1,"increment_bunch_amount":1}}`), nil
+			}
 			called = true
 			if got := r.Method + " " + strings.TrimPrefix(r.URL.Path, "/api/customers/account/shopping-lists"); got != test.want {
 				t.Fatal(got)

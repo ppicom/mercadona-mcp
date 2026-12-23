@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"log/slog"
 	"net/http"
 	"strings"
 	"testing"
@@ -39,5 +40,19 @@ func TestRetries(t *testing.T) {
 	c := Client{Transport: transport(func(r *http.Request) (*http.Response, error) { return response(429, ""), nil })}
 	if _, e := c.request(ctx, "GET", "products/1/", "", "", nil, nil, true); !errors.Is(e, context.Canceled) {
 		t.Fatal(e)
+	}
+}
+
+func TestLogRedaction(t *testing.T) {
+	var buf strings.Builder
+	old := slog.Default()
+	defer slog.SetDefault(old)
+	slog.SetDefault(slog.New(slog.NewJSONHandler(&buf, nil)))
+	c := Client{Transport: transport(func(*http.Request) (*http.Response, error) {
+		return response(400, `{"errors":[{"code":"private"}]}`), nil
+	})}
+	_, err := c.request(t.Context(), "PUT", "customers/private/cart/", "", "private", "private", nil, false)
+	if err == nil || strings.Contains(err.Error()+buf.String(), "private") || !strings.Contains(buf.String(), "duration") {
+		t.Fatal("expected redacted request log")
 	}
 }

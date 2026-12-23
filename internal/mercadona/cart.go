@@ -16,7 +16,7 @@ func (c *Client) Cart(ctx context.Context, wh string) (Cart, error) {
 	return cart, nil
 }
 func equalAmounts(a, b Cart) bool {
-	if a.ID != b.ID || len(a.Lines) != len(b.Lines) || !b.valid() {
+	if b.Open != nil || a.ID != b.ID || len(a.Lines) != len(b.Lines) || !b.valid() {
 		return false
 	}
 	index := b.index()
@@ -68,7 +68,7 @@ func (c *Client) Update(ctx context.Context, wh string, ed Edit) (Result, error)
 			s, e := before.Summary()
 			return Result{s, skipped, false}, e
 		}
-		if before.Version == nil && len(before.Lines) > 0 {
+		if before.Version == nil {
 			return Result{}, errors.New("cannot protect an unversioned cart")
 		}
 		var saved Cart

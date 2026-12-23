@@ -77,6 +77,16 @@ func (c *Client) EditList(ctx context.Context, wh string, in ListEdit) (any, err
 		if q == nil || q.Sign() <= 0 {
 			return nil, errors.New("positive sale quantity required")
 		}
+		var product Product
+		if _, err := c.request(ctx, "GET", "products/"+in.Product+"/", wh, "", nil, &product, true); err != nil {
+			return nil, err
+		}
+		if product.ID != in.Product {
+			return nil, errors.New("unexpected product")
+		}
+		if _, err := validate(product, q); err != nil {
+			return nil, err
+		}
 		values := map[string]any{"quantity": quantity(q)}
 		if in.Action == "add" {
 			values["product_id"] = in.Product

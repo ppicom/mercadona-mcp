@@ -29,3 +29,12 @@ func TestCartEdit(t *testing.T) {
 		t.Fatal("invalid replacement")
 	}
 }
+
+func TestPartialReplacementRejected(t *testing.T) {
+	partial := true
+	edit := Edit{Mode: "replace", Partial: &partial, Items: []Item{{"a", "1"}, {"b", "1"}}}
+	p := Product{ID: "a", Limit: 5, Published: true, Price: Price{Step: "1", Min: "1"}}
+	if _, _, err := edit.apply(Cart{ID: "cart", Lines: []Line{}}, map[string]Product{"a": p}); err == nil {
+		t.Fatal("incomplete replacement")
+	}
+}
