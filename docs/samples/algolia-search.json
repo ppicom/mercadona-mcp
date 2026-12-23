@@ -1,0 +1,245 @@
+{
+  "hits": [
+    {
+      "packaging": null,
+      "published": true,
+      "categories": [
+        {
+          "id": 6,
+          "name": "Huevos, leche y mantequilla",
+          "level": 0,
+          "order": 373,
+          "categories": [
+            {
+              "id": 72,
+              "name": "Leche y bebidas vegetales",
+              "level": 1,
+              "order": 373,
+              "categories": [
+                {
+                  "id": 343,
+                  "name": "Leche semidesnatada",
+                  "level": 2,
+                  "order": 373
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "score": 43375.0,
+      "thumbnail": "https://prod-mercadona.imgix.net/images/c15010ddd0e6fc881e5ef94446d43bef.jpg?fit=crop&h=300&w=300",
+      "unavailable_from": null,
+      "slug": "leche-semidesnatada-hacendado-pack-6",
+      "brand": "Hacendado",
+      "limit": 999,
+      "objectID": "10381",
+      "id": "10381",
+      "badges": {
+        "is_water": false,
+        "requires_age_check": false
+      },
+      "share_url": "https://tienda.mercadona.es/product/10381/leche-semidesnatada-hacendado-pack-6",
+      "display_name": "Leche semidesnatada Hacendado",
+      "price_instructions": {
+        "iva": null,
+        "is_new": false,
+        "is_pack": true,
+        "pack_size": 1.0,
+        "unit_name": "briks",
+        "unit_size": 6.0,
+        "bulk_price": "0.83",
+        "unit_price": "4.98",
+        "approx_size": false,
+        "size_format": "l",
+        "total_units": 6,
+        "unit_selector": true,
+        "bunch_selector": false,
+        "drained_weight": null,
+        "selling_method": 0,
+        "tax_percentage": "4.000",
+        "price_decreased": false,
+        "reference_price": "0.830",
+        "min_bunch_amount": 1.0,
+        "reference_format": "L",
+        "previous_unit_price": null,
+        "increment_bunch_amount": 1.0
+      },
+      "unavailable_weekdays": [],
+      "status": null,
+      "_highlightResult": {
+        "brand": {
+          "value": "Hacendado",
+          "matchLevel": "none",
+          "matchedWords": []
+        },
+        "categories": [
+          {
+            "categories": [
+              {
+                "name": {
+                  "value": "<em>Leche</em> y bebidas vegetales",
+                  "matchLevel": "partial",
+                  "fullyHighlighted": false,
+                  "matchedWords": [
+                    "leche"
+                  ]
+                },
+                "categories": [
+                  {
+                    "name": {
+                      "value": "<em>Leche</em> <em>semidesnatada</em>",
+                      "matchLevel": "full",
+                      "fullyHighlighted": true,
+                      "matchedWords": [
+                        "leche",
+                        "semidesnatada"
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "display_name": {
+          "value": "<em>Leche</em> <em>semidesnatada</em> Hacendado",
+          "matchLevel": "full",
+          "fullyHighlighted": false,
+          "matchedWords": [
+            "leche",
+            "semidesnatada"
+          ]
+        }
+      }
+    },
+    {
+      "unavailable_from": null,
+      "price_instructions": {
+        "iva": null,
+        "is_new": false,
+        "is_pack": true,
+        "pack_size": 1.0,
+        "unit_name": "briks",
+        "unit_size": 6.0,
+        "bulk_price": "0.94",
+        "unit_price": "5.64",
+        "approx_size": false,
+        "size_format": "l",
+        "total_units": 6,
+        "unit_selector": true,
+        "bunch_selector": false,
+        "drained_weight": null,
+        "selling_method": 0,
+        "tax_percentage": "4.000",
+        "price_decreased": false,
+        "reference_price": "0.940",
+        "min_bunch_amount": 1.0,
+        "reference_format": "L",
+        "previous_unit_price": null,
+        "increment_bunch_amount": 1.0
+      },
+      "unavailable_weekdays": [],
+      "objectID": "10721",
+      "brand": "Hacendado",
+      "categories": [
+        {
+          "id": 6,
+          "name": "Huevos, leche y mantequilla",
+          "level": 0,
+          "order": 373,
+          "categories": [
+            {
+              "id": 72,
+              "name": "Leche y bebidas vegetales",
+              "level": 1,
+              "order": 373,
+              "categories": [
+                {
+                  "id": 343,
+                  "name": "Leche semidesnatada",
+                  "level": 2,
+                  "order": 373
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "status": null,
+      "_highlightResult": {
+        "brand": {
+          "value": "Hacendado",
+          "matchLevel": "none",
+          "matchedWords": []
+        },
+        "categories": [
+          {
+            "categories": [
+              {
+                "name": {
+                  "value": "<em>Leche</em> y bebidas vegetales",
+                  "matchLevel": "partial",
+                  "fullyHighlighted": false,
+                  "matchedWords": [
+                    "leche"
+                  ]
+                },
+                "categories": [
+                  {
+                    "name": {
+                      "value": "<em>Leche</em> <em>semidesnatada</em>",
+                      "matchLevel": "full",
+                      "fullyHighlighted": true,
+                      "matchedWords": [
+                        "leche",
+                        "semidesnatada"
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "display_name": {
+          "value": "<em>Leche</em> <em>semidesnatada</em> sin lactosa Hacendado",
+          "matchLevel": "full",
+          "fullyHighlighted": false,
+          "matchedWords": [
+            "leche",
+            "semidesnatada"
+          ]
+        }
+      },
+      "badges": {
+        "is_water": false,
+        "requires_age_check": false
+      },
+      "packaging": null,
+      "published": true,
+      "share_url": "https://tienda.mercadona.es/product/10721/leche-semidesnatada-sin-lactosa-hacendado-pack-6",
+      "limit": 999,
+      "display_name": "Leche semidesnatada sin lactosa Hacendado",
+      "score": 18603.0,
+      "id": "10721",
+      "slug": "leche-semidesnatada-sin-lactosa-hacendado-pack-6",
+      "thumbnail": "https://prod-mercadona.imgix.net/images/6b02e742d27be2ee2db0994bc431fe99.jpg?fit=crop&h=300&w=300"
+    }
+  ],
+  "nbHits": 21,
+  "hitsPerPage": 2,
+  "page": 0,
+  "nbPages": 11,
+  "processingTimeMS": 10,
+  "exhaustiveNbHits": true,
+  "exhaustiveTypo": true,
+  "query": "leche semidesnatada",
+  "queryAfterRemoval": "leche semidesnatada",
+  "params": "query=leche+semidesnatada&hitsPerPage=2&clickAnalytics=true&getRankingInfo=false&optionalFilters=%5B%22categories.categories.categories.name%3ALeche+semidesnatada%22%2C%22categories.categories.categories.name%3ALeche+entera%22%2C%22categories.categories.categories.name%3ALeche+desnatada%22%2C%22brand%3AHacendado%22%5D",
+  "renderingContent": {},
+  "exhaustive": {
+    "nbHits": true,
+    "typo": true
+  }
+}

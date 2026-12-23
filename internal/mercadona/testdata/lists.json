@@ -1,0 +1,234 @@
+[
+  {
+    "Method": "GET",
+    "URL": "https://tienda.mercadona.es/api/customers/account/addresses/?lang=es",
+    "Body": null,
+    "Status": 200,
+    "Warehouse": "vlc1",
+    "Response": {
+      "results": [
+        {
+          "id": 1,
+          "postal_code": "46001"
+        }
+      ]
+    }
+  },
+  {
+    "Method": "PUT",
+    "URL": "https://tienda.mercadona.es/api/postal-codes/actions/change-pc/?lang=es",
+    "Body": {
+      "new_postal_code": "46001"
+    },
+    "Status": 200,
+    "Warehouse": "vlc1",
+    "Response": {
+      "warehouse_changed": false
+    }
+  },
+  {
+    "Method": "GET",
+    "URL": "https://tienda.mercadona.es/api/customers/account/shopping-lists/?lang=es\u0026wh=vlc1",
+    "Body": null,
+    "Status": 200,
+    "Warehouse": "vlc1",
+    "Response": {
+      "shopping_lists": []
+    }
+  },
+  {
+    "Method": "POST",
+    "URL": "https://tienda.mercadona.es/api/customers/account/shopping-lists/?lang=es\u0026wh=vlc1",
+    "Body": {
+      "name": "Test"
+    },
+    "Status": 201,
+    "Warehouse": "vlc1",
+    "Response": {
+      "id": "list"
+    }
+  },
+  {
+    "Method": "GET",
+    "URL": "https://tienda.mercadona.es/api/customers/account/shopping-lists/?lang=es\u0026wh=vlc1",
+    "Body": null,
+    "Status": 200,
+    "Warehouse": "vlc1",
+    "Response": {
+      "shopping_lists": [
+        {
+          "id": "list",
+          "name": "Test"
+        }
+      ]
+    }
+  },
+  {
+    "Method": "GET",
+    "URL": "https://tienda.mercadona.es/api/products/4241/?lang=es\u0026wh=vlc1",
+    "Body": null,
+    "Status": 200,
+    "Warehouse": "",
+    "Response": {
+      "id": "4241",
+      "limit": 999,
+      "price_instructions": {
+        "bulk_price": "3.25",
+        "increment_bunch_amount": 1.0,
+        "min_bunch_amount": 1.0,
+        "selling_method": 0,
+        "unit_price": "16.25"
+      },
+      "published": true
+    }
+  },
+  {
+    "Method": "POST",
+    "URL": "https://tienda.mercadona.es/api/customers/account/shopping-lists/list/products/?lang=es\u0026wh=vlc1",
+    "Body": {
+      "merca_code": "4241"
+    },
+    "Status": 201,
+    "Warehouse": "vlc1",
+    "Response": null
+  },
+  {
+    "Method": "PUT",
+    "URL": "https://tienda.mercadona.es/api/customers/account/shopping-lists/list/products/4241/quantity/?lang=es\u0026wh=vlc1",
+    "Body": {
+      "quantity": 1
+    },
+    "Status": 200,
+    "Warehouse": "vlc1",
+    "Response": null
+  },
+  {
+    "Method": "GET",
+    "URL": "https://tienda.mercadona.es/api/customers/account/shopping-lists/list/?lang=es\u0026wh=vlc1",
+    "Body": null,
+    "Status": 200,
+    "Warehouse": "vlc1",
+    "Response": {
+      "id": "list",
+      "name": "Test",
+      "products": [
+        {
+          "id": "4241",
+          "limit": 999,
+          "price_instructions": {
+            "bulk_price": "3.25",
+            "increment_bunch_amount": 1.0,
+            "min_bunch_amount": 1.0,
+            "selling_method": 0,
+            "unit_price": "16.25"
+          },
+          "published": true
+        }
+      ]
+    }
+  },
+  {
+    "Method": "GET",
+    "URL": "https://tienda.mercadona.es/api/products/4241/?lang=es\u0026wh=vlc1",
+    "Body": null,
+    "Status": 200,
+    "Warehouse": "",
+    "Response": {
+      "id": "4241",
+      "limit": 999,
+      "price_instructions": {
+        "bulk_price": "3.25",
+        "increment_bunch_amount": 1.0,
+        "min_bunch_amount": 1.0,
+        "selling_method": 0,
+        "unit_price": "16.25"
+      },
+      "published": true
+    }
+  },
+  {
+    "Method": "PUT",
+    "URL": "https://tienda.mercadona.es/api/customers/account/shopping-lists/list/products/4241/quantity/?lang=es\u0026wh=vlc1",
+    "Body": {
+      "quantity": 2
+    },
+    "Status": 200,
+    "Warehouse": "vlc1",
+    "Response": null
+  },
+  {
+    "Method": "GET",
+    "URL": "https://tienda.mercadona.es/api/customers/account/shopping-lists/list/?lang=es\u0026wh=vlc1",
+    "Body": null,
+    "Status": 200,
+    "Warehouse": "vlc1",
+    "Response": {
+      "id": "list",
+      "name": "Test",
+      "products": [
+        {
+          "id": "4241",
+          "limit": 999,
+          "price_instructions": {
+            "bulk_price": "3.25",
+            "increment_bunch_amount": 1.0,
+            "min_bunch_amount": 1.0,
+            "selling_method": 0,
+            "unit_price": "16.25"
+          },
+          "published": true
+        }
+      ]
+    }
+  },
+  {
+    "Method": "DELETE",
+    "URL": "https://tienda.mercadona.es/api/customers/account/shopping-lists/list/products/4241/?lang=es\u0026wh=vlc1",
+    "Body": null,
+    "Status": 200,
+    "Warehouse": "vlc1",
+    "Response": null
+  },
+  {
+    "Method": "GET",
+    "URL": "https://tienda.mercadona.es/api/customers/account/shopping-lists/list/?lang=es\u0026wh=vlc1",
+    "Body": null,
+    "Status": 200,
+    "Warehouse": "vlc1",
+    "Response": {
+      "id": "list",
+      "name": "Test",
+      "products": []
+    }
+  },
+  {
+    "Method": "GET",
+    "URL": "https://tienda.mercadona.es/api/customers/account/shopping-lists/list/?lang=es\u0026wh=vlc1",
+    "Body": null,
+    "Status": 200,
+    "Warehouse": "vlc1",
+    "Response": {
+      "id": "list",
+      "name": "Test",
+      "products": []
+    }
+  },
+  {
+    "Method": "DELETE",
+    "URL": "https://tienda.mercadona.es/api/customers/account/shopping-lists/list/?lang=es\u0026wh=vlc1",
+    "Body": null,
+    "Status": 200,
+    "Warehouse": "vlc1",
+    "Response": null
+  },
+  {
+    "Method": "GET",
+    "URL": "https://tienda.mercadona.es/api/customers/account/shopping-lists/?lang=es\u0026wh=vlc1",
+    "Body": null,
+    "Status": 200,
+    "Warehouse": "vlc1",
+    "Response": {
+      "shopping_lists": []
+    }
+  }
+]

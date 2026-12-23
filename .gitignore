@@ -1,0 +1,12 @@
+*.local.md
+
+/mercadona-mcp
+/dist/
+.DS_Store
+
+/.tools/
+/bin/
+
+/docs/recon/*.json
+/docs/recon/node_modules/
+/capture.json

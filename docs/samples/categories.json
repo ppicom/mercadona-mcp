@@ -1,0 +1,105 @@
+{
+  "count": 26,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 12,
+      "name": "Aceite, especias y salsas",
+      "order": 7,
+      "is_extended": false,
+      "categories": [
+        {
+          "id": 112,
+          "name": "Aceite, vinagre y sal",
+          "order": 7,
+          "layout": 1,
+          "published": true,
+          "is_extended": false
+        },
+        {
+          "id": 115,
+          "name": "Especias",
+          "order": 7,
+          "layout": 1,
+          "published": true,
+          "is_extended": false
+        },
+        {
+          "id": 116,
+          "name": "Mayonesa, ketchup y mostaza",
+          "order": 7,
+          "layout": 1,
+          "published": true,
+          "is_extended": false
+        },
+        {
+          "id": 117,
+          "name": "Otras salsas",
+          "order": 7,
+          "layout": 1,
+          "published": true,
+          "is_extended": false
+        }
+      ],
+      "icon_url": null
+    },
+    {
+      "id": 18,
+      "name": "Agua y refrescos",
+      "order": 8,
+      "is_extended": false,
+      "categories": [
+        {
+          "id": 156,
+          "name": "Agua",
+          "order": 8,
+          "layout": 1,
+          "published": true,
+          "is_extended": false
+        },
+        {
+          "id": 163,
+          "name": "Isotónico y energético",
+          "order": 8,
+          "layout": 1,
+          "published": true,
+          "is_extended": false
+        },
+        {
+          "id": 158,
+          "name": "Refresco de cola",
+          "order": 8,
+          "layout": 1,
+          "published": true,
+          "is_extended": false
+        },
+        {
+          "id": 159,
+          "name": "Refresco de naranja y de limón",
+          "order": 8,
+          "layout": 1,
+          "published": true,
+          "is_extended": false
+        },
+        {
+          "id": 161,
+          "name": "Tónica y bitter",
+          "order": 8,
+          "layout": 1,
+          "published": true,
+          "is_extended": false
+        },
+        {
+          "id": 162,
+          "name": "Refresco de té y sin gas",
+          "order": 8,
+          "layout": 1,
+          "published": true,
+          "is_extended": false
+        }
+      ],
+      "icon_url": null
+    }
+  ]
+}
