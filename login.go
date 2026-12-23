@@ -33,7 +33,7 @@ func (a *app) login(parent context.Context) error {
 	for {
 		select {
 		case <-tab.Done():
-			return errors.New("Chrome login interrupted or timed out")
+			return errors.New("interactive login interrupted or timed out")
 		case <-ticker.C:
 			raw, err := chromedp.Run(tab, chromedp.Evaluate[string](readSession))
 			var s mercadona.Session

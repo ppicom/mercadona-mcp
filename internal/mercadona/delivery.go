@@ -29,7 +29,7 @@ func (c *Client) Cards(ctx context.Context) ([]Card, error) {
 	}
 	cards := []Card{}
 	for _, r := range v.Results {
-		r.Card.Ending = lastFour.FindString(r.Number)
+		r.Ending = lastFour.FindString(r.Number)
 		cards = append(cards, r.Card)
 	}
 	return cards, nil

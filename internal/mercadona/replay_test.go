@@ -48,7 +48,7 @@ func tape(t *testing.T, name string) http.RoundTripper {
 		var b []byte
 		if r.Body != nil {
 			b, _ = io.ReadAll(r.Body)
-			r.Body.Close()
+			_ = r.Body.Close()
 			r.Body = io.NopCloser(bytes.NewReader(b))
 		}
 		var x exchange
@@ -57,7 +57,7 @@ func tape(t *testing.T, name string) http.RoundTripper {
 			if e != nil {
 				t.Fatal("recording failed")
 			}
-			defer res.Body.Close()
+			defer func() { _ = res.Body.Close() }()
 			data, e := io.ReadAll(io.LimitReader(res.Body, 16<<20))
 			if e != nil || !json.Valid(data) || res.StatusCode != 200 {
 				t.Fatal("unexpected response while recording")

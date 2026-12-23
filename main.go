@@ -9,6 +9,8 @@ import (
 	"os"
 )
 
+var version = "dev"
+
 type app struct {
 	cfg     config
 	client  *mercadona.Client
@@ -16,7 +18,7 @@ type app struct {
 }
 
 func (a *app) server() *mcp.Server {
-	s := mcp.NewServer(&mcp.Implementation{Name: "mercadona-mcp", Version: "0.1.0"}, nil)
+	s := mcp.NewServer(&mcp.Implementation{Name: "mercadona-mcp", Version: version}, nil)
 	for op, d := range map[string]string{"login": "Open Chrome for user sign-in", "logout": "Delete the local session", "status": "Check if a session is stored"} {
 		tool(s, op, d, func(ctx context.Context, _ empty) (any, error) { return a.auth(ctx, op) })
 	}
@@ -36,7 +38,7 @@ func run() error {
 		if err != nil {
 			return err
 		}
-		defer dest.Close()
+		defer func() { _ = dest.Close() }()
 	}
 	slog.SetDefault(slog.New(slog.NewJSONHandler(dest, &slog.HandlerOptions{Level: cfg.LogLevel})))
 	a := &app{cfg: cfg, client: &mercadona.Client{Store: keyring{}}}

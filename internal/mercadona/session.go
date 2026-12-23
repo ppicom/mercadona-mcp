@@ -25,18 +25,18 @@ type Store interface {
 	Delete(context.Context) error
 }
 
-var LoginRequired = errors.New("login_required: use login")
+var ErrLoginRequired = errors.New("login_required: use login")
 
 func (c *Client) session(ctx context.Context) (Session, error) {
 	if c.Store == nil {
-		return Session{}, LoginRequired
+		return Session{}, ErrLoginRequired
 	}
 	s, e := c.Store.Load(ctx)
 	if e != nil {
 		return Session{}, e
 	}
 	if !s.Valid() {
-		return Session{}, LoginRequired
+		return Session{}, ErrLoginRequired
 	}
 	return s, nil
 }
@@ -60,14 +60,14 @@ func (c *Client) refresh(ctx context.Context, old Session) (Session, error) {
 	}
 	_, e = c.request(ctx, "POST", "auth/tokens/", "", "", map[string]string{"refresh_token": s.Refresh}, &v, false)
 	if status(e) == 401 || status(e) == 400 {
-		return Session{}, LoginRequired
+		return Session{}, ErrLoginRequired
 	}
 	if e != nil {
 		return Session{}, e
 	}
 	next := Session{v.ID, v.Token, v.Refresh}
 	if !next.Valid() || s.ID != next.ID {
-		return Session{}, LoginRequired
+		return Session{}, ErrLoginRequired
 	}
 	return next, c.Store.Save(ctx, next)
 }
@@ -93,7 +93,7 @@ func (c *Client) account(ctx context.Context, method, path, wh string, body, out
 	}
 	e = send()
 	if status(e) == 401 {
-		return LoginRequired
+		return ErrLoginRequired
 	}
 	return e
 }

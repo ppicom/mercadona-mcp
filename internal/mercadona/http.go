@@ -105,7 +105,7 @@ func (c *Client) request(ctx context.Context, method, path, wh, token string, bo
 			code = res.StatusCode
 			h = res.Header
 			data, e = io.ReadAll(io.LimitReader(res.Body, 16<<20+1))
-			res.Body.Close()
+			_ = res.Body.Close()
 			if len(data) > 16<<20 {
 				return h, errors.New("oversized response")
 			}
@@ -130,7 +130,7 @@ func (c *Client) request(ctx context.Context, method, path, wh, token string, bo
 		}
 		if code < 200 || code >= 300 {
 			var v struct{ Errors []struct{ Code string } }
-			json.Unmarshal(data, &v)
+			_ = json.Unmarshal(data, &v)
 			var reason string
 			if len(v.Errors) > 0 {
 				switch k := v.Errors[0].Code; k {

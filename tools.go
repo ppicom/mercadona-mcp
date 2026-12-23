@@ -44,7 +44,7 @@ func (a *app) auth(ctx context.Context, op string) (any, error) {
 		return nil, errors.New("usage: mercadona-mcp [login|logout|status]")
 	}
 	_, e := store.Load(ctx)
-	if e != nil && !errors.Is(e, mercadona.LoginRequired) {
+	if e != nil && !errors.Is(e, mercadona.ErrLoginRequired) {
 		return nil, e
 	}
 	return map[string]bool{"session_stored": e == nil}, nil

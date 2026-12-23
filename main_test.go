@@ -10,7 +10,9 @@ import (
 
 func TestConfig(t *testing.T) {
 	p := filepath.Join(t.TempDir(), "config.json")
-	os.WriteFile(p, []byte(`{"postal_code":"46001","search_ttl":"9m"}`), 0600)
+	if err := os.WriteFile(p, []byte(`{"postal_code":"46001","search_ttl":"9m"}`), 0600); err != nil {
+		t.Fatal(err)
+	}
 	t.Setenv("MERCADONA_CONFIG", p)
 	t.Setenv("MERCADONA_POSTAL_CODE", "28001")
 	c, e := loadConfig()
@@ -38,7 +40,7 @@ func TestStdio(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	defer s.Close()
+	defer func() { _ = s.Close() }()
 	if _, e = s.ListTools(t.Context(), nil); e != nil {
 		t.Fatal(e)
 	}

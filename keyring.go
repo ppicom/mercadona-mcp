@@ -13,43 +13,43 @@ type keyring struct{}
 
 const service = "mercadona-mcp"
 
-var unavailable = errors.New("OS credential store unavailable or session too large")
+var errUnavailable = errors.New("OS credential store unavailable or session too large")
 
 func (keyring) Load(context.Context) (mercadona.Session, error) {
 	var s mercadona.Session
 	data, err := native.Get(service, "session")
 	if errors.Is(err, native.ErrNotFound) {
-		return s, mercadona.LoginRequired
+		return s, mercadona.ErrLoginRequired
 	}
 	if err != nil {
-		return s, unavailable
+		return s, errUnavailable
 	}
 	if json.Unmarshal([]byte(data), &s) != nil || !s.Valid() {
-		return mercadona.Session{}, mercadona.LoginRequired
+		return mercadona.Session{}, mercadona.ErrLoginRequired
 	}
 	return s, nil
 }
 
 func (k keyring) Save(ctx context.Context, s mercadona.Session) error {
 	if !s.Valid() {
-		return mercadona.LoginRequired
+		return mercadona.ErrLoginRequired
 	}
 	if err := ctx.Err(); err != nil {
 		return err
 	}
 	b, err := json.Marshal(s)
 	if err != nil || native.Set(service, "session", string(b)) != nil {
-		return unavailable
+		return errUnavailable
 	}
 	if check, e := k.Load(ctx); e != nil || check != s {
-		return unavailable
+		return errUnavailable
 	}
 	return nil
 }
 
 func (keyring) Delete(context.Context) error {
 	if err := native.Delete(service, "session"); err != nil && !errors.Is(err, native.ErrNotFound) {
-		return unavailable
+		return errUnavailable
 	}
 	return nil
 }

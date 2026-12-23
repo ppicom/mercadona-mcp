@@ -12,7 +12,7 @@ func TestSessionStore(t *testing.T) {
 	native.MockInit()
 	k := keyring{}
 	ctx := t.Context()
-	if err := k.Save(ctx, mercadona.Session{}); !errors.Is(err, mercadona.LoginRequired) {
+	if err := k.Save(ctx, mercadona.Session{}); !errors.Is(err, mercadona.ErrLoginRequired) {
 		t.Fatal(err)
 	}
 	s := mercadona.Session{ID: "test", Token: "sample", Refresh: "rotate"}
@@ -22,7 +22,7 @@ func TestSessionStore(t *testing.T) {
 	if err := k.Delete(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := k.Load(ctx); !errors.Is(err, mercadona.LoginRequired) {
+	if _, err := k.Load(ctx); !errors.Is(err, mercadona.ErrLoginRequired) {
 		t.Fatal(err)
 	}
 }
