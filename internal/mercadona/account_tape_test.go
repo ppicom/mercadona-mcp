@@ -14,6 +14,7 @@ import (
 )
 
 type accountTape struct {
+	versions                     map[string]int
 	t                            *testing.T
 	scenario                     string
 	session                      Session
@@ -22,6 +23,16 @@ type accountTape struct {
 	order, checkout              int64
 	steps                        []exchange
 	pdf                          []byte
+}
+
+func (a *accountTape) cartVersion(raw string) int {
+	if a.versions == nil {
+		a.versions = make(map[string]int)
+	}
+	if _, ok := a.versions[raw]; !ok {
+		a.versions[raw] = len(a.versions) + 1
+	}
+	return a.versions[raw]
 }
 
 func (a *accountTape) route(r *http.Request) (string, string, bool) {
@@ -161,10 +172,10 @@ func (a *accountTape) request(kind string, r *http.Request, b []byte) (any, erro
 		if err != nil {
 			return nil, err
 		}
+		clean["version"] = a.cartVersion(fmt.Sprint(o["version"]))
 		if kind == "checkout" {
 			return object{"cart": clean}, nil
 		}
-		clean["version"] = 2 - len(clean["lines"].([]any))
 		return clean, nil
 	}
 	return nil, errInvalidCapture
@@ -220,6 +231,12 @@ func (a *accountTape) RoundTrip(r *http.Request) (*http.Response, error) {
 		if e != nil {
 			a.t.Error("cannot sanitize", kind)
 		} else {
+			if kind == "cart" {
+				var v struct{ Version int }
+				if json.Unmarshal(data, &v) == nil {
+					safe.(object)["version"] = a.cartVersion(fmt.Sprint(v.Version))
+				}
+			}
 			step.Response, _ = json.Marshal(safe)
 		}
 		if kind == "checkout" && r.Method == "POST" {

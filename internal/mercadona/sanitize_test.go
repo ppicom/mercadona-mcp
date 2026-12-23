@@ -56,6 +56,7 @@ func scrubCart(o object, request bool) (object, error) {
 				return nil, errInvalidCapture
 			}
 			row["product_id"] = "4241"
+			row["sources"] = nil
 		} else {
 			if p["id"] != "4241" {
 				return nil, errInvalidCapture
@@ -63,7 +64,7 @@ func scrubCart(o object, request bool) (object, error) {
 			row["product"] = scrubProduct(p)
 		}
 		if sources, ok := l["sources"].([]any); ok {
-			if len(sources) != 4 {
+			if len(sources) != 4 && len(sources) != 0 {
 				return nil, errInvalidCapture
 			}
 			for _, v := range sources {

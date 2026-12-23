@@ -75,3 +75,63 @@ func TestRecordedLists(t *testing.T) {
 		}
 	}
 }
+
+func TestRecordedCheckout(t *testing.T) {
+	c, a := accountClient(t, "checkout")
+	ctx := t.Context()
+	a.locate(c)
+	selection := a.selection(c)
+	read := func() Cart {
+		cart, err := c.Cart(ctx, a.wh)
+		if err != nil || cart.Open != nil || cart.Version == nil {
+			t.Fatal("expected a versioned shopping cart", err)
+		}
+		return cart
+	}
+	before := read()
+	if len(before.Lines) != 0 {
+		t.Fatal("recording requires an empty cart")
+	}
+	a.cart = before.ID
+	a.version = *before.Version
+	edit := func(quantity string) (Result, error) {
+		return c.Update(ctx, a.wh, Edit{Mode: "set", Items: []Item{{ID: "4241", Quantity: quantity}}})
+	}
+	result, err := edit("4")
+	if err != nil || !result.Changed {
+		t.Fatal("failed to populate test cart", err)
+	}
+	saved := read()
+	if saved.ID != a.cart || len(saved.Lines) != 1 || saved.Lines[0].Product.ID != "4241" || amount(saved.Lines[0].Quantity.String()).Cmp(amount("4")) != 0 {
+		t.Fatal("cart changed externally")
+	}
+	a.version = *saved.Version
+	defer func() {
+		current := read()
+		if !equalAmounts(saved, current) || *current.Version != a.version {
+			t.Fatal("concurrent change, check test item before cleanup")
+		}
+		if _, err := edit("0"); err != nil {
+			t.Fatal("test cart cleanup failed", err)
+		}
+		if !equalAmounts(before, read()) {
+			t.Fatal("cart not restored")
+		}
+		t.Log("verified original empty cart")
+		slots, err := c.Slots(ctx, a.address, 0)
+		if err != nil {
+			t.Fatal("slot check failed", err)
+		}
+		for _, s := range slots {
+			if s.ID == a.slot && s.Available && s.Open {
+				t.Log("selected slot still available")
+				return
+			}
+		}
+		t.Error("could not verify slot availability")
+	}()
+	review, err := c.Prepare(ctx, a.wh, selection)
+	if err != nil || review.Submitted || review.ID <= 0 || review.Basket.Total != result.Cart.Total || review.Delivery.Slot.ID != a.slot || review.Fee != review.Delivery.Slot.Price {
+		t.Fatal("checkout review failed")
+	}
+}

@@ -70,6 +70,11 @@ func accountClient(t *testing.T, scenario string) (*Client, *accountTape) {
 		t.Cleanup(a.save)
 		return &Client{Store: Keyring{}, Transport: a}, a
 	}
+	return offlineAccount(t, scenario)
+}
+
+func offlineAccount(t *testing.T, scenario string) (*Client, *accountTape) {
+	a := &accountTape{t: t, scenario: scenario}
 	data, err := os.ReadFile("testdata/" + scenario + ".json")
 	if err != nil || json.Unmarshal(data, &a.steps) != nil || len(a.steps) == 0 {
 		t.Fatal("missing account recording", scenario)
