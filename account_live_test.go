@@ -26,8 +26,13 @@ func TestAccountReads(t *testing.T) {
 	}
 	t.Setenv("MERCADONA_CONFIG", config)
 	t.Setenv("MERCADONA_RECEIPT_DIR", dir)
+	checkAccountTools(t, ctx, exec.CommandContext(ctx, binary), dir)
+}
+
+func checkAccountTools(t *testing.T, ctx context.Context, cmd *exec.Cmd, dir string) {
+	t.Helper()
 	client := mcp.NewClient(&mcp.Implementation{Name: "account-test", Version: "1"}, nil)
-	s, err := client.Connect(ctx, &mcp.CommandTransport{Command: exec.CommandContext(ctx, binary)}, nil)
+	s, err := client.Connect(ctx, &mcp.CommandTransport{Command: cmd}, nil)
 	if err != nil {
 		t.Fatal("failed to connect")
 	}
