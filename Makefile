@@ -48,3 +48,7 @@ scan:
 
 release-preview:
 	mise exec github:orhun/git-cliff@2.14.2 github:goreleaser/goreleaser@2.20.6 -- bash release/preview.sh
+
+.PHONY: record-account-reads record-account-lists record-account-checkout
+record-account-reads record-account-lists record-account-checkout:
+	MERCADONA_RECORD=true $(GO) test -count=1 -run '^TestRecorded(Reads|Lists|Checkout)$$' ./internal/mercadona -args -record-account=$(patsubst record-account-%,%,$@)

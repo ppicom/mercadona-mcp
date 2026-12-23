@@ -139,7 +139,7 @@ sanitized evidence for future confirmation tests.
 
 Use mise and `make setup` to install development tools and enable the local
 commit hook. Run `make check` offline after fetching dependencies. The suite
-uses public samples, HTTP replay and simulated account responses. Leave
+uses public samples and [sanitized account recordings](docs/REPLAY.md). Leave
 MERCADONA_RECORD, MERCADONA_TEST_BINARY and MERCADONA_ACCOUNT_BINARY unset for offline use.
 `make record` refreshes only the anonymous product 4241 fixture. Review
 the diff for personal fields and secrets before committing. `make test-live`
