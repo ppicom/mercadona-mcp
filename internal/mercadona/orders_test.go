@@ -31,8 +31,6 @@ func TestNextOrderPage(t *testing.T) {
 		switch r.URL.RequestURI() {
 		case "/api/customers/account/orders/?lang=es&page=2":
 			return response(200, `{"results":[{"id":24,"status":2}],"next_page":3}`), nil
-		case "/api/customers/account/orders/24/?lang=es":
-			return response(200, `{"id":24,"status":2}`), nil
 		default:
 			t.Fatal("unexpected order request")
 		}

@@ -3,7 +3,7 @@ package mercadona
 import (
 	"encoding/json"
 	"flag"
-	"fmt"
+
 	"io"
 	"net/http"
 	"os"
@@ -158,11 +158,7 @@ func TestRecordedReads(t *testing.T) {
 	if err != nil || order.ID != p.Results[0].ID || len(order.Status) == 0 && len(order.Display) == 0 {
 		t.Fatal("order", err)
 	}
-	var repeated struct{ Results []Line }
-	if err = c.account(ctx, "GET", fmt.Sprintf("orders/%d/repeat/", a.order), a.wh, nil, &repeated); err != nil {
-		t.Fatal(err)
-	}
-	if items, e := repeatItems(repeated.Results); e != nil || len(items) == 0 {
+	if items, e := c.repeatLines(ctx, a.order, a.wh); e != nil || len(items) == 0 {
 		t.Fatal("repeat", e)
 	}
 	dir := t.TempDir()

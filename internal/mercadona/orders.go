@@ -54,20 +54,24 @@ func (c *Client) Repeat(ctx context.Context, id int64, wh string, mode string) (
 	if id <= 0 || (mode != "add" && mode != "ensure" && mode != "replace") {
 		return Result{}, errors.New("expected an order ID and add, ensure or replace")
 	}
-	var order struct {
-		Lines []Line `json:"results"`
-	}
-	if e := c.account(ctx, "GET", fmt.Sprintf("orders/%d/repeat/", id), wh, nil, &order); e != nil {
-		return Result{}, e
-	}
-	if len(order.Lines) == 0 {
-		return Result{}, errors.New("no repeatable lines returned")
-	}
-	items, err := repeatItems(order.Lines)
+	items, err := c.repeatLines(ctx, id, wh)
 	if err != nil {
 		return Result{}, err
 	}
 	return c.Update(ctx, wh, Edit{Mode: mode, Items: items})
+}
+
+func (c *Client) repeatLines(ctx context.Context, id int64, wh string) ([]Item, error) {
+	var order struct {
+		Lines []Line `json:"results"`
+	}
+	if e := c.account(ctx, "GET", fmt.Sprintf("orders/%d/repeat/", id), wh, nil, &order); e != nil {
+		return nil, e
+	}
+	if len(order.Lines) == 0 {
+		return nil, errors.New("no repeatable lines returned")
+	}
+	return repeatItems(order.Lines)
 }
 
 func repeatItems(lines []Line) ([]Item, error) {
