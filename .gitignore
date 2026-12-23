@@ -1,0 +1,5 @@
+*.local.md
+
+/mercadona-mcp
+/dist/
+.DS_Store
