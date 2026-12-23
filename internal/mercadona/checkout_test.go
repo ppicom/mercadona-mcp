@@ -33,7 +33,7 @@ func TestPreparationStopsAfterReview(t *testing.T) {
 	for _, scenario := range []string{"review", "price changed", "different slot", "missing total", "changed cart", "existing order"} {
 		t.Run(scenario, func(t *testing.T) {
 			cart := `{"id":"cart","version":1,"lines":[{"quantity":4,"product":{"id":"4241"}}]}`
-			final := `{"id":7,"cart":` + cart + `,"address":{"id":1},"payment_method":{"id":2},"slot":{"id":"s"},"summary":{"total":"72.21","delivery_fee":"7.21"}}`
+			final := `{"id":7,"cart":` + cart + `,"address":{"id":1},"payment_method":{"id":2},"slot":{"id":"s"},"summary":{"total":"72.21","slot":"7.21"}}`
 			switch scenario {
 			case "price changed":
 				final = strings.Replace(final, "72.21", "72.22", 1)

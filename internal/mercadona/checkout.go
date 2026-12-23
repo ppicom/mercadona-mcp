@@ -78,7 +78,7 @@ type checkoutResponse struct {
 	Payment struct{ ID int } `json:"payment_method"`
 	Summary struct {
 		Total string `json:"total"`
-		Fee   string `json:"delivery_fee"`
+		Fee   string `json:"slot"`
 	}
 }
 
