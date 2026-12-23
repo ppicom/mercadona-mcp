@@ -42,6 +42,7 @@ func TestLive(t *testing.T) {
 		{"list_categories", "{}"},
 		{"get_category", `{"category_id":112}`},
 		{"get_product", `{"queries":["4241"]}`},
+		{"find_alternatives", `{"queries":["4241"]}`},
 		{"price_basket", `{"items":[{"product_id":"4241","quantity":"2"}]}`},
 		{"set_postal_code", `{"postal_code":"28001"}`},
 		{"search_products", `{"queries":["leche"],"limit_per_query":2}`},
@@ -63,7 +64,7 @@ func TestLive(t *testing.T) {
 			t.Fatal(call.name, "missing output")
 		}
 		var matches []struct{ Products []json.RawMessage }
-		if call.name == "search_products" || call.name == "get_product" {
+		if call.name == "search_products" || call.name == "get_product" || call.name == "find_alternatives" {
 			if json.Unmarshal(out.Result, &matches) != nil || len(matches) != 1 || len(matches[0].Products) == 0 {
 				t.Error(call.name, string(data))
 				continue
