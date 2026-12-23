@@ -27,15 +27,24 @@ func TestInvalidRepeat(t *testing.T) {
 }
 
 func TestNextOrderPage(t *testing.T) {
-	c := Client{Store: &fakeStore{s: Session{"account", "token", "refresh"}}, Transport: transport(func(r *http.Request) (*http.Response, error) {
-		switch r.URL.RequestURI() {
-		case "/api/customers/account/orders/?lang=es&page=2":
-			return response(200, `{"results":[{"id":24,"status":2}],"next_page":3}`), nil
-		default:
-			t.Fatal("unexpected order request")
+	c, a := offlineAccount(t, "reads")
+	for i, x := range a.steps {
+		if strings.HasSuffix(x.URL, "/orders/?lang=es&page=1") {
+			a.steps = a.steps[i : i+1]
+			break
 		}
-		return nil, nil
-	})}
+	}
+	if len(a.steps) != 1 {
+		t.Fatal("missing order page")
+	}
+	step := &a.steps[0]
+	step.URL = strings.Replace(step.URL, "page=1", "page=2", 1)
+	var body object
+	if json.Unmarshal(step.Response, &body) != nil {
+		t.Fatal("invalid page")
+	}
+	body["next_page"] = 3
+	step.Response, _ = json.Marshal(body)
 	page, err := c.Orders(t.Context(), 2)
 	data, _ := json.Marshal(page)
 	if err != nil || !strings.Contains(string(data), `"next_page":3`) {

@@ -4,30 +4,46 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"strings"
 	"testing"
 )
 
 func TestUncertainWrite(t *testing.T) {
 	for _, conflict := range []bool{false, true} {
-		writes := 0
-		v := 2
-		cart := Cart{ID: "c", Version: &v, Lines: []Line{{Product: Product{ID: "a", Price: Price{Unit: "1"}}, Quantity: "2"}}}
-		c := Client{Store: &fakeStore{s: Session{"account", "token", "refresh"}}, Transport: transport(func(r *http.Request) (*http.Response, error) {
-			if r.Method == "PUT" {
-				writes++
-				if conflict {
-					cart.Lines[0].Quantity = "3"
-					return response(409, ""), nil
-				}
-				cart.Lines = []Line{}
+		c, a := offlineAccount(t, "checkout")
+		last := -1
+		for i, x := range a.steps {
+			if x.Method == "PUT" && strings.Contains(x.URL, "/cart/?") {
+				last = i
+			}
+		}
+		if last < 1 || last+1 >= len(a.steps) {
+			t.Fatal("missing cart cleanup")
+		}
+		a.steps = a.steps[last-1 : last+2]
+		if conflict {
+			var changed Cart
+			if json.Unmarshal(a.steps[0].Response, &changed) != nil {
+				t.Fatal("missing original cart")
+			}
+			changed.Lines[0].Quantity = "3"
+			changed.Version = new(int)
+			*changed.Version = 3
+			a.steps[2].Response, _ = json.Marshal(changed)
+			a.steps[1].Status = 409
+			a.steps[1].Response = nil
+		}
+		c.Transport = transport(func(r *http.Request) (*http.Response, error) {
+			res, err := a.replay(r)
+			if r.Method == "PUT" && !conflict {
+				_ = res.Body.Close()
 				return nil, errors.New("lost response")
 			}
-			b, _ := json.Marshal(cart)
-			return response(200, string(b)), nil
-		})}
-		_, e := c.Update(t.Context(), "vlc1", Edit{Mode: "clear"})
-		if writes != 1 || (e != nil) != conflict {
-			t.Fatal(writes, e)
+			return res, err
+		})
+		result, e := c.Update(t.Context(), "vlc1", Edit{Mode: "clear"})
+		if (e != nil) != conflict || result.Changed == conflict {
+			t.Fatal("unexpected reconciliation", e)
 		}
 	}
 }
