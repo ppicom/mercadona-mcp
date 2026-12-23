@@ -41,9 +41,9 @@ func TestOrderPagesAndStatus(t *testing.T) {
 	c := Client{Store: &fakeStore{s: Session{"account", "token", "refresh"}}, Transport: transport(func(r *http.Request) (*http.Response, error) {
 		switch r.URL.RequestURI() {
 		case "/api/customers/account/orders/?lang=es&page=2":
-			return response(200, `{"results":[{"id":24,"status":"prepared"}],"next_page":3}`), nil
+			return response(200, `{"results":[{"id":24,"status":2}],"next_page":3}`), nil
 		case "/api/customers/account/orders/24/?lang=es":
-			return response(200, `{"id":24,"status":"prepared"}`), nil
+			return response(200, `{"id":24,"status":2}`), nil
 		default:
 			t.Fatal("unexpected order request")
 		}
@@ -55,7 +55,15 @@ func TestOrderPagesAndStatus(t *testing.T) {
 		t.Fatal(err)
 	}
 	o, err := c.Order(t.Context(), 24)
-	if err != nil || o.Status != "prepared" {
+	if err != nil || string(o.Status) != "2" {
 		t.Fatal(o, err)
+	}
+}
+
+func TestRepeatQuantities(t *testing.T) {
+	a, b := Product{ID: "a"}, Product{ID: "b"}
+	items, err := repeatItems([]Line{{Product: a, Quantity: "0.1"}, {Product: b, Quantity: "1"}, {Product: a, Quantity: "0.2"}})
+	if err != nil || len(items) != 2 || items[0].Quantity != "0.3" || items[1].ID != "b" {
+		t.Fatal(items, err)
 	}
 }

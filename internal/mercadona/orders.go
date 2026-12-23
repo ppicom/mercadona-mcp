@@ -12,7 +12,7 @@ import (
 
 type Order struct {
 	ID        json.Number     `json:"id"`
-	Status    string          `json:"status"`
+	Status    json.RawMessage `json:"status"`
 	Display   json.RawMessage `json:"status_ui,omitempty"`
 	Slot      *DeliverySlot   `json:"slot,omitempty"`
 	Warehouse string          `json:"warehouse_code,omitempty"`
@@ -54,18 +54,43 @@ func (c *Client) Repeat(ctx context.Context, id int64, wh string, mode string) (
 	if id <= 0 || (mode != "add" && mode != "ensure" && mode != "replace") {
 		return Result{}, errors.New("expected an order ID and add, ensure or replace")
 	}
-	var order Cart
+	var order struct {
+		Lines []Line `json:"results"`
+	}
 	if e := c.account(ctx, "GET", fmt.Sprintf("orders/%d/repeat/", id), wh, nil, &order); e != nil {
 		return Result{}, e
 	}
 	if len(order.Lines) == 0 {
 		return Result{}, errors.New("no repeatable lines returned")
 	}
-	ed := Edit{Mode: mode}
-	for _, l := range order.Lines {
-		ed.Items = append(ed.Items, Item{l.Product.ID, l.Quantity.String()})
+	items, err := repeatItems(order.Lines)
+	if err != nil {
+		return Result{}, err
 	}
-	return c.Update(ctx, wh, ed)
+	return c.Update(ctx, wh, Edit{Mode: mode, Items: items})
+}
+
+func repeatItems(lines []Line) ([]Item, error) {
+	positions := map[string]int{}
+	items := make([]Item, 0, len(lines))
+	for _, line := range lines {
+		id := line.Product.ID
+		q := amount(line.Quantity.String())
+		if !identifier.MatchString(id) || q == nil || q.Sign() <= 0 {
+			return nil, errors.New("invalid repeat line")
+		}
+		if i, ok := positions[id]; ok {
+			q.Add(q, amount(items[i].Quantity))
+			if amount(quantity(q).String()) == nil {
+				return nil, errors.New("repeat quantity too large")
+			}
+			items[i].Quantity = quantity(q).String()
+			continue
+		}
+		positions[id] = len(items)
+		items = append(items, Item{ID: id, Quantity: quantity(q).String()})
+	}
+	return items, nil
 }
 func (c *Client) Receipt(ctx context.Context, id int64, dir string) (string, error) {
 	if id <= 0 {

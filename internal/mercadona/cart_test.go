@@ -45,7 +45,7 @@ func TestRepeatMergesOnlyDisjointEdits(t *testing.T) {
 			var value any
 			switch r.Method + " " + r.URL.Path {
 			case "GET /api/customers/account/orders/24/repeat/":
-				value = Cart{Lines: cart.Lines[:1]}
+				value = map[string]any{"results": cart.Lines[:1]}
 			case "GET /api/products/a/":
 				value = item
 			case "GET /api/customers/account/cart/":
