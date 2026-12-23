@@ -123,11 +123,16 @@ collects payment details or confirms a purchase.
 
 ## Evidence and development
 
-Public catalogue, search and anonymous pricing have been tested live.
-Account paths and response shapes are inferred from the web client. Treat
-them as experimental. Slot reservations, address defaults, size restrictions,
-receipt formats, saved preferences and final checkout totals need live
-verification. Explicit favourites and separate invoices are unsupported.
+Live checks on macOS ARM64 covered the public catalogue, pricing, sign-in,
+session renewal, account reads, PDF receipts, cart edits, temporary list
+management and checkout preparation with a saved card. A local 401 triggered
+a real refresh. The repeat-order check stopped before writing to the cart.
+Treat the API as experimental. List detail shows products without their
+chosen quantities. Mercadona rejected list renaming. Adding an item and
+setting its quantity take two requests. Check the list if either fails.
+
+Slot hold expiry, multiple-address defaults, size restrictions, changes to
+regular purchases and the final amount charged remain unverified. Explicit favourites and separate invoices are unsupported.
 The server checks a €50 minimum and 100 L water limit locally. Mercadona
 must validate delivery size. Only a genuine user-led purchase can provide
 sanitized evidence for future confirmation tests.
@@ -135,11 +140,20 @@ sanitized evidence for future confirmation tests.
 Use mise and `make setup` to install development tools and enable the local
 commit hook. Run `make check` offline after fetching dependencies. The suite
 uses public samples, HTTP replay and simulated account responses. Leave
-MERCADONA_RECORD and MERCADONA_TEST_BINARY unset for offline use.
+MERCADONA_RECORD, MERCADONA_TEST_BINARY and MERCADONA_ACCOUNT_BINARY unset for offline use.
 `make record` refreshes only the anonymous product 4241 fixture. Review
 the diff for personal fields and secrets before committing. `make test-live`
 runs public calls through the compiled binary. Never record private traffic
 with the public recorder.
+
+After sign-in, run the following to check account reads. The test fetches
+the first listed order's receipt into a temporary directory that Go removes
+after the test. The test expects a downloadable receipt if orders exist.
+
+```sh
+make build
+MERCADONA_ACCOUNT_BINARY="$PWD/bin/mercadona-mcp" go test -count=1 -run '^TestAccountReads$' .
+```
 
 See [API findings](docs/API_SPEC.md) and [release instructions](RELEASING.md).
 Distributed under the [MIT license](LICENSE).

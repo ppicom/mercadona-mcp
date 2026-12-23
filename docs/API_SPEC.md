@@ -15,6 +15,31 @@ Real response samples are in [`samples/`](samples/).
 
 ---
 
+## Authenticated verification on 2026-12-23
+
+These observations take precedence over the original bundle notes below.
+A human signed in using the isolated Chrome profile. Direct API calls worked
+after the browser closed. A locally simulated 401 triggered a real token
+refresh and both tokens rotated. A new process could read the account.
+
+- Cart GET and PUT worked with a versioned cart. Adding a product and
+  removing it restored the original cart contents.
+- Shopping list IDs are strings. The collection uses `shopping_lists`.
+  Detail returns product objects directly under `products`. POST to the
+  products collection with `{"merca_code":"4241"}`, then PUT the quantity
+  separately. Creation, detail, item removal and list deletion worked.
+  PUT to the list itself returned 405. Renaming is unsupported.
+- Regular purchases are an array of objects containing `product`.
+  The test only read regular purchases.
+- Order status can be numeric. Order detail and a PDF receipt worked.
+  Repeat returns `results`. A product may appear multiple times, and its
+  ID can contain a decimal point. No repeat-order cart update was sent.
+- Saved address, slots and masked saved card reads worked. Checkout creation,
+  delivery selection, saved payment selection and final review worked.
+  The delivery fee was `summary.slot`. The cart was restored. The selected
+  slot remained available. Hold expiry and draft deletion are unknown.
+  Neither confirmation nor payment authentication was attempted.
+
 ## 1. General conventions
 
 ### 1.1 Hosts
@@ -616,7 +641,7 @@ scope for an MCP**: the user adds cards in the web or app.
 
 ### 7.7 Shopping lists (auth)
 
-`GET/POST /customers/{uuid}/shopping-lists/`, `GET/PUT/DELETE …/{list}/`,
+`GET/POST /customers/{uuid}/shopping-lists/`, `GET/DELETE …/{list}/`,
 `POST …/{list}/products/`, `PUT …/{list}/products/{pid}/quantity/`,
 `POST …/create-with-product(s)/`, `GET …/{list}/suggested-products/`,
 `GET …/{list}/search/product-suggestions/`. A possible alternative to writing straight to the cart.
