@@ -6,6 +6,7 @@ import (
 	"errors"
 	"time"
 
+	"github.com/chromedp/cdproto/page"
 	"github.com/chromedp/chromedp"
 	"github.com/ppicom/mercadona-mcp/internal/mercadona"
 )
@@ -25,7 +26,8 @@ func (a *app) login(parent context.Context) error {
 	quiet := func(string, ...any) {}
 	tab, closeTab := chromedp.NewContext(allocator, chromedp.WithLogf(quiet), chromedp.WithErrorf(quiet))
 	defer closeTab()
-	if err := chromedp.Do(tab, chromedp.Navigate(loginURL)); err != nil {
+	nav, err := chromedp.Call(tab, page.Navigate, page.NavigateParams{URL: loginURL})
+	if err != nil || nav.ErrorText != "" {
 		return errors.New("cannot open Mercadona login, check Chrome and connectivity")
 	}
 	ticker := time.NewTicker(time.Second)
