@@ -12,3 +12,14 @@ func TestProductBatch(t *testing.T) {
 		t.Fatal(v, e)
 	}
 }
+
+func TestVariantIDs(t *testing.T) {
+	if !productID.MatchString("12345.1") {
+		t.Fatal("missing variant")
+	}
+	for _, bad := range []string{"..", "../1", "1.2/", "1%2F2", ".", "1..2"} {
+		if productID.MatchString(bad) {
+			t.Fatal(bad)
+		}
+	}
+}

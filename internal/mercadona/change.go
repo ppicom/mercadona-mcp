@@ -29,7 +29,7 @@ func (c Cart) valid() bool {
 		return false
 	}
 	for _, l := range c.Lines {
-		if !identifier.MatchString(l.Product.ID) || amount(l.Quantity.String()) == nil {
+		if !productID.MatchString(l.Product.ID) || amount(l.Quantity.String()) == nil {
 			return false
 		}
 	}
@@ -90,7 +90,7 @@ func (ed Edit) check() error {
 	}
 	ids := map[string]bool{}
 	for _, it := range ed.Items {
-		if !identifier.MatchString(it.ID) || ids[it.ID] {
+		if !productID.MatchString(it.ID) || ids[it.ID] {
 			return errors.New("invalid or duplicate ID")
 		}
 		ids[it.ID] = true

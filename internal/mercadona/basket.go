@@ -109,7 +109,7 @@ func (c *Client) Price(ctx context.Context, wh string, items []Item) (Summary, e
 	}
 	seen := map[string]bool{}
 	for _, it := range items {
-		if !identifier.MatchString(it.ID) || seen[it.ID] {
+		if !productID.MatchString(it.ID) || seen[it.ID] {
 			return Summary{}, errors.New("invalid or duplicate ID")
 		}
 		seen[it.ID] = true

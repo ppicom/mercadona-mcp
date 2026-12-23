@@ -76,7 +76,7 @@ func repeatItems(lines []Line) ([]Item, error) {
 	for _, line := range lines {
 		id := line.Product.ID
 		q := amount(line.Quantity.String())
-		if !identifier.MatchString(id) || q == nil || q.Sign() <= 0 {
+		if !productID.MatchString(id) || q == nil || q.Sign() <= 0 {
 			return nil, errors.New("invalid repeat line")
 		}
 		if i, ok := positions[id]; ok {

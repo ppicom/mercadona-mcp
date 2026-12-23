@@ -57,7 +57,7 @@ func (c *Client) EditList(ctx context.Context, wh string, in ListEdit) (any, err
 	case "delete":
 		method = "DELETE"
 	case "add", "set", "remove":
-		if !identifier.MatchString(in.Product) {
+		if !productID.MatchString(in.Product) {
 			return nil, errors.New("invalid product ID")
 		}
 		path += "products/"
@@ -130,7 +130,7 @@ func (c *Client) Regulars(ctx context.Context, wh string) ([]Product, error) {
 	return products, nil
 }
 func (c *Client) RemoveRegular(ctx context.Context, wh, id string) (any, error) {
-	if !identifier.MatchString(id) {
+	if !productID.MatchString(id) {
 		return nil, errors.New("invalid product ID")
 	}
 	e := c.account(ctx, "DELETE", regulars+"products/"+id+"/", wh, nil, nil)

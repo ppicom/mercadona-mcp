@@ -4,10 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
 )
+
+var productID = regexp.MustCompile(`^([A-Za-z0-9_-]{1,100}|[0-9]{1,12}[.][0-9]{1,6})$`)
 
 type Product struct {
 	Badges struct {
@@ -112,7 +115,7 @@ func (c *Catalog) lookup(ctx context.Context, kind, q string, n int) ([]Product,
 		e := c.fetch(ctx, "search", map[string]any{"query": q, "hitsPerPage": n, "analytics": false}, &v, c.Searches)
 		return v.Hits, e
 	}
-	if !identifier.MatchString(q) {
+	if !productID.MatchString(q) {
 		return nil, errors.New("invalid product ID")
 	}
 	path := "products/" + q + "/"
