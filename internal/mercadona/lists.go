@@ -2,25 +2,23 @@ package mercadona
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"strings"
 )
 
 type ShoppingList struct {
-	ID       json.Number `json:"id"`
-	Name     string      `json:"name"`
-	Products []struct {
-		Product  Product     `json:"product"`
-		Quantity json.Number `json:"quantity"`
-	} `json:"products,omitempty"`
+	ID       string    `json:"id"`
+	Name     string    `json:"name"`
+	Products []Product `json:"products,omitempty"`
 }
 
 const lists = "shopping-lists/"
 
 func (c *Client) Lists(ctx context.Context, id, wh string) (any, error) {
 	if id == "" {
-		var v struct{ Results []ShoppingList }
+		var v struct {
+			Results []ShoppingList `json:"shopping_lists"`
+		}
 		e := c.account(ctx, "GET", lists, wh, nil, &v)
 		return v.Results, e
 	}
@@ -33,7 +31,7 @@ func (c *Client) Lists(ctx context.Context, id, wh string) (any, error) {
 }
 
 type ListEdit struct {
-	Action   string `json:"action" jsonschema:"create, rename, delete, add, set or remove"`
+	Action   string `json:"action" jsonschema:"create, delete, add, set or remove"`
 	List     string `json:"list_id,omitempty"`
 	Name     string `json:"name,omitempty"`
 	Product  string `json:"product_id,omitempty"`
@@ -51,12 +49,9 @@ func (c *Client) EditList(ctx context.Context, wh string, in ListEdit) (any, err
 		path += in.List + "/"
 	}
 	switch in.Action {
-	case "create", "rename":
+	case "create":
 		if strings.TrimSpace(in.Name) == "" {
 			return nil, errors.New("name is required")
-		}
-		if in.Action == "rename" {
-			method = "PUT"
 		}
 		body = map[string]string{"name": in.Name}
 	case "delete":
@@ -89,7 +84,11 @@ func (c *Client) EditList(ctx context.Context, wh string, in ListEdit) (any, err
 		}
 		values := map[string]any{"quantity": quantity(q)}
 		if in.Action == "add" {
-			values["product_id"] = in.Product
+			if err := c.account(ctx, "POST", path, wh, map[string]string{"merca_code": in.Product}, nil); err != nil {
+				return nil, err
+			}
+			method = "PUT"
+			path += in.Product + "/quantity/"
 		} else {
 			method = "PUT"
 			path += "quantity/"
@@ -104,6 +103,9 @@ func (c *Client) EditList(ctx context.Context, wh string, in ListEdit) (any, err
 		out = &v
 	}
 	if e := c.account(ctx, method, path, wh, body, out); e != nil {
+		if in.Action == "add" {
+			return nil, errors.New("added product but quantity is uncertain, check the list before setting quantity")
+		}
 		return nil, e
 	}
 	if out != nil {
@@ -115,9 +117,17 @@ func (c *Client) EditList(ctx context.Context, wh string, in ListEdit) (any, err
 const regulars = "recommendations/myregulars/"
 
 func (c *Client) Regulars(ctx context.Context, wh string) ([]Product, error) {
-	var v struct{ Results []Product }
+	var v []struct{ Product Product }
 	e := c.account(ctx, "GET", regulars, wh, nil, &v)
-	return v.Results, e
+	if e != nil {
+		return nil, e
+	}
+	products := make([]Product, len(v))
+	for i, r := range v {
+		r.Product.compact()
+		products[i] = r.Product
+	}
+	return products, nil
 }
 func (c *Client) RemoveRegular(ctx context.Context, wh, id string) (any, error) {
 	if !identifier.MatchString(id) {
