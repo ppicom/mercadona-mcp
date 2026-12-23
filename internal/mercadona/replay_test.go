@@ -20,7 +20,9 @@ type exchange struct {
 	Response    json.RawMessage
 }
 
-func canonical(t *testing.T, b []byte) string {
+func canonical(t *testing.T, b []byte) string     { return normalizeBody(t, b, true) }
+func canonicalBody(t *testing.T, b []byte) string { return normalizeBody(t, b, false) }
+func normalizeBody(t *testing.T, b []byte, normalizeID bool) string {
 	t.Helper()
 	if len(b) == 0 {
 		return "null"
@@ -32,7 +34,7 @@ func canonical(t *testing.T, b []byte) string {
 		t.Fatal("invalid fixture body")
 	}
 	if obj, ok := v.(map[string]any); ok {
-		if _, lines := obj["lines"]; lines {
+		if _, lines := obj["lines"]; normalizeID && lines {
 			obj["id"] = "cart"
 		}
 	}

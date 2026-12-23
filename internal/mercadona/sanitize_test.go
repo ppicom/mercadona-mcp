@@ -13,7 +13,7 @@ type object = map[string]any
 
 const recordListName = "MCP replay test"
 
-var invalidCapture = errors.New("unexpected account response, fixture discarded")
+var errInvalidCapture = errors.New("unexpected account response, fixture discarded")
 var money = regexp.MustCompile(`^[0-9]{1,4}\.[0-9]{2}$`)
 
 func scrubProduct(p object) object {
@@ -37,7 +37,7 @@ func scrubProduct(p object) object {
 func scrubCart(o object, request bool) (object, error) {
 	lines, ok := o["lines"].([]any)
 	if !ok || len(lines) > 1 {
-		return nil, invalidCapture
+		return nil, errInvalidCapture
 	}
 	out := object{"id": "cart", "lines": []any{}}
 	if _, ok := o["version"].(json.Number); ok {
@@ -48,27 +48,27 @@ func scrubCart(o object, request bool) (object, error) {
 		p, _ := l["product"].(object)
 		q, ok := l["quantity"].(json.Number)
 		if !ok || amount(q.String()) == nil || amount(q.String()).Cmp(amount("4")) != 0 {
-			return nil, invalidCapture
+			return nil, errInvalidCapture
 		}
 		row := object{"quantity": q}
 		if request {
 			if l["product_id"] != "4241" {
-				return nil, invalidCapture
+				return nil, errInvalidCapture
 			}
 			row["product_id"] = "4241"
 		} else {
 			if p["id"] != "4241" {
-				return nil, invalidCapture
+				return nil, errInvalidCapture
 			}
 			row["product"] = scrubProduct(p)
 		}
 		if sources, ok := l["sources"].([]any); ok {
 			if len(sources) != 4 {
-				return nil, invalidCapture
+				return nil, errInvalidCapture
 			}
 			for _, v := range sources {
 				if v != "+SA" {
-					return nil, invalidCapture
+					return nil, errInvalidCapture
 				}
 			}
 			row["sources"] = sources
@@ -86,7 +86,7 @@ func scrubCart(o object, request bool) (object, error) {
 
 func scrubCheckout(o object) (object, error) {
 	if o["order_id"] != nil {
-		return nil, invalidCapture
+		return nil, errInvalidCapture
 	}
 	cart, _ := o["cart"].(object)
 	clean, err := scrubCart(cart, false)
@@ -98,7 +98,7 @@ func scrubCheckout(o object) (object, error) {
 	for _, k := range []string{"products", "slot", "total"} {
 		v, _ := summary[k].(string)
 		if !money.MatchString(v) {
-			return nil, invalidCapture
+			return nil, errInvalidCapture
 		}
 		totals[k] = v
 	}
@@ -114,11 +114,17 @@ func scrubCheckout(o object) (object, error) {
 }
 
 func scrubOrder(o object) (object, error) {
-	n, ok := o["status"].(json.Number)
-	if !ok || len(n) > 3 {
-		return nil, invalidCapture
+	out := object{"id": 24}
+	if n, ok := o["status"].(json.Number); ok && len(n) <= 3 {
+		out["status"] = n
 	}
-	return object{"id": 24, "status": n}, nil
+	if _, ok := o["status_ui"].(string); ok {
+		out["status_ui"] = "example"
+	}
+	if len(out) == 1 {
+		return nil, errInvalidCapture
+	}
+	return out, nil
 }
 
 func scrubHistory(rows []any) ([]object, error) {
@@ -129,7 +135,7 @@ func scrubHistory(rows []any) ([]object, error) {
 		p, _ := row["product"].(object)
 		id, _ := p["id"].(string)
 		if !productID.MatchString(id) {
-			return nil, invalidCapture
+			return nil, errInvalidCapture
 		}
 		if aliases[id] == "" {
 			if len(aliases) >= 2 {
@@ -156,7 +162,7 @@ func scrubResponse(kind string, raw []byte) (any, error) {
 	d := json.NewDecoder(bytes.NewReader(raw))
 	d.UseNumber()
 	if d.Decode(&value) != nil {
-		return nil, invalidCapture
+		return nil, errInvalidCapture
 	}
 	o, _ := value.(object)
 	rows, _ := o["results"].([]any)
@@ -184,7 +190,7 @@ func scrubResponse(kind string, raw []byte) (any, error) {
 	case "slots":
 		var slots struct{ Results []DeliverySlot }
 		if json.Unmarshal(raw, &slots) != nil {
-			return nil, invalidCapture
+			return nil, errInvalidCapture
 		}
 		for i := len(slots.Results) - 1; i >= 0; i-- {
 			s := slots.Results[i]
@@ -239,7 +245,7 @@ func scrubResponse(kind string, raw []byte) (any, error) {
 			for _, v := range a {
 				p, _ := v.(object)
 				if p["id"] != "4241" {
-					return nil, invalidCapture
+					return nil, errInvalidCapture
 				}
 				products = append(products, scrubProduct(p))
 			}
@@ -248,12 +254,12 @@ func scrubResponse(kind string, raw []byte) (any, error) {
 	case "edit":
 		return object{}, nil
 	}
-	return nil, invalidCapture
+	return nil, errInvalidCapture
 }
 
 func blankReceipt(data []byte) ([]byte, error) {
 	if !regexp.MustCompile(`^%PDF-(1\.[0-7]|2\.0)`).Match(data) || !bytes.HasSuffix(bytes.TrimSpace(data), []byte("%%EOF")) {
-		return nil, invalidCapture
+		return nil, errInvalidCapture
 	}
 	var b bytes.Buffer
 	fmt.Fprintf(&b, "%s\n", data[:8])
