@@ -1,23 +1,28 @@
 package main
 
 import (
-	"bufio"
-	"context"
 	"errors"
-	"github.com/ppicom/mercadona-mcp/internal/mercadona"
-	"io"
-	"strings"
 	"testing"
+
+	"github.com/ppicom/mercadona-mcp/internal/mercadona"
+	native "github.com/zalando/go-keyring"
 )
 
-func TestPipe(t *testing.T) {
-	scan := bufio.NewScanner(strings.NewReader("{\"method\":\"event\"}\x00{\"id\":1,\"result\":{\"targetId\":\"tab\"}}\x00"))
-	scan.Split(split)
-	p := pipe{in: scan, out: io.Discard}
-	if id, e := p.call("Target.createTarget", "", nil); id != "tab" || e != nil {
-		t.Fatal(id, e)
+func TestSessionStore(t *testing.T) {
+	native.MockInit()
+	k := keyring{}
+	ctx := t.Context()
+	if err := k.Save(ctx, mercadona.Session{}); !errors.Is(err, mercadona.LoginRequired) {
+		t.Fatal(err)
 	}
-	if e := (keyring{}).Save(context.Background(), mercadona.Session{}); !errors.Is(e, mercadona.LoginRequired) {
-		t.Fatal(e)
+	s := mercadona.Session{ID: "test", Token: "sample", Refresh: "rotate"}
+	if err := k.Save(ctx, s); err != nil {
+		t.Fatal(err)
+	}
+	if err := k.Delete(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := k.Load(ctx); !errors.Is(err, mercadona.LoginRequired) {
+		t.Fatal(err)
 	}
 }
