@@ -71,7 +71,7 @@ func loadConfig() (config, error) {
 		return c, errors.New("invalid receipt directory or postal code")
 	}
 	if c.Auto || c.Limit != "" {
-		if !regexp.MustCompile(`^[0-9]{1,8}([.][0-9]{1,2})?$`).MatchString(c.Limit) || !regexp.MustCompile("[1-9]").MatchString(c.Limit) {
+		if positiveEuros(c.Limit) == nil {
 			return c, errors.New("positive max_order_eur required")
 		}
 	}

@@ -2,10 +2,12 @@ package mercadona
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math/big"
 	"strings"
+	"time"
 )
 
 type Checkout struct {
@@ -68,8 +70,9 @@ func (c *Client) review(ctx context.Context, wh string, cart Cart) (Summary, err
 }
 
 type checkoutResponse struct {
-	ID      int64 `json:"id"`
-	Cart    Cart  `json:"cart"`
+	OrderID json.RawMessage `json:"order_id"`
+	ID      int64           `json:"id"`
+	Cart    Cart            `json:"cart"`
 	Address struct{ ID int }
 	Slot    struct{ ID string }
 	Payment struct{ ID int } `json:"payment_method"`
@@ -99,7 +102,7 @@ func (c *Client) Prepare(ctx context.Context, wh string, in Selection) (Checkout
 	if e = c.account(ctx, "POST", "checkouts/", wh, map[string]any{"cart": cart.payload()}, &created); e != nil {
 		return result, e
 	}
-	if created.ID <= 0 || !equalAmounts(cart, created.Cart) {
+	if !created.pending() || created.ID <= 0 || !equalAmounts(cart, created.Cart) {
 		return result, errors.New("checkout contents changed, review on Mercadona")
 	}
 	result.ID = created.ID
@@ -116,15 +119,21 @@ func (c *Client) Prepare(ctx context.Context, wh string, in Selection) (Checkout
 	if e = c.account(ctx, "GET", path, wh, nil, &final); e != nil {
 		return result, e
 	}
-	if final.ID != created.ID || final.Address.ID != in.Address || final.Slot.ID != in.Slot || final.Payment.ID != in.Card || !equalAmounts(cart, final.Cart) {
+	if !final.pending() || !d.Slot.usable(time.Now()) || final.ID != created.ID || final.Address.ID != in.Address || final.Slot.ID != in.Slot || final.Payment.ID != in.Card || !equalAmounts(cart, final.Cart) {
 		return result, errors.New("checkout changed, review directly in Mercadona")
 	}
-	if amount(final.Summary.Total) == nil || amount(final.Summary.Fee) == nil {
-		return result, errors.New("unknown totals, review directly in Mercadona")
+	total, fee := amount(final.Summary.Total), amount(final.Summary.Fee)
+	quoted := amount(d.Slot.Price)
+	if total == nil || fee == nil || quoted == nil || fee.Cmp(quoted) != 0 || total.Cmp(new(big.Rat).Add(amount(basket.Total), fee)) != 0 {
+		return result, errors.New("unknown or changed totals, review directly in Mercadona")
 	}
 	result.Basket = basket
 	result.Delivery = d
 	result.Fee = final.Summary.Fee
 	result.Total = final.Summary.Total
 	return result, nil
+}
+
+func (v checkoutResponse) pending() bool {
+	return len(v.OrderID) == 0 || string(v.OrderID) == "null"
 }

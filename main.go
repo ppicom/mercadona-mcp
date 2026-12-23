@@ -25,6 +25,7 @@ func (a *app) server() *mcp.Server {
 	a.catalogue(s)
 	a.cartTools(s)
 	a.accountTools(s)
+	a.checkoutTools(s)
 	return s
 }
 func run() error {
