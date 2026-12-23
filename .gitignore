@@ -6,3 +6,7 @@
 
 /.tools/
 /bin/
+
+/docs/recon/*.json
+/docs/recon/node_modules/
+/capture.json
