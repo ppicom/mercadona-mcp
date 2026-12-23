@@ -56,7 +56,7 @@ func run() error {
 		defer func() { _ = dest.Close() }()
 	}
 	slog.SetDefault(slog.New(slog.NewJSONHandler(dest, &slog.HandlerOptions{Level: cfg.LogLevel})))
-	a := &app{cfg: cfg, client: &mercadona.Client{Store: keyring{}}}
+	a := &app{cfg: cfg, client: &mercadona.Client{Store: mercadona.Keyring{}}}
 	if len(os.Args) > 1 {
 		return a.cli()
 	}

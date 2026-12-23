@@ -16,7 +16,7 @@ import (
 
 func TestSessionStore(t *testing.T) {
 	native.MockInit()
-	k := keyring{}
+	k := mercadona.Keyring{}
 	ctx := t.Context()
 	if err := k.Save(ctx, mercadona.Session{}); !errors.Is(err, mercadona.ErrLoginRequired) {
 		t.Fatal(err)

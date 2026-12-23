@@ -1,38 +1,37 @@
-package main
+package mercadona
 
 import (
 	"context"
 	"encoding/json"
 	"errors"
 
-	"github.com/ppicom/mercadona-mcp/internal/mercadona"
 	native "github.com/zalando/go-keyring"
 )
 
-type keyring struct{}
+type Keyring struct{}
 
 const service = "mercadona-mcp"
 
 var errUnavailable = errors.New("OS credential store unavailable or session too large")
 
-func (keyring) Load(context.Context) (mercadona.Session, error) {
-	var s mercadona.Session
+func (Keyring) Load(context.Context) (Session, error) {
+	var s Session
 	data, err := native.Get(service, "session")
 	if errors.Is(err, native.ErrNotFound) {
-		return s, mercadona.ErrLoginRequired
+		return s, ErrLoginRequired
 	}
 	if err != nil {
 		return s, errUnavailable
 	}
 	if json.Unmarshal([]byte(data), &s) != nil || !s.Valid() {
-		return mercadona.Session{}, mercadona.ErrLoginRequired
+		return Session{}, ErrLoginRequired
 	}
 	return s, nil
 }
 
-func (k keyring) Save(ctx context.Context, s mercadona.Session) error {
+func (k Keyring) Save(ctx context.Context, s Session) error {
 	if !s.Valid() {
-		return mercadona.ErrLoginRequired
+		return ErrLoginRequired
 	}
 	if err := ctx.Err(); err != nil {
 		return err
@@ -47,7 +46,7 @@ func (k keyring) Save(ctx context.Context, s mercadona.Session) error {
 	return nil
 }
 
-func (keyring) Delete(context.Context) error {
+func (Keyring) Delete(context.Context) error {
 	if err := native.Delete(service, "session"); err != nil && !errors.Is(err, native.ErrNotFound) {
 		return errUnavailable
 	}
