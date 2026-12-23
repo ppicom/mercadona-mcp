@@ -5,10 +5,10 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
-	"strings"
 	"testing"
 )
 
@@ -19,8 +19,6 @@ type exchange struct {
 	Warehouse   string
 	Response    json.RawMessage
 }
-
-var public = regexp.MustCompile(`^https://(tienda\.mercadona\.es/api/(products/[0-9]+/(similars/)?|categories/([0-9]+/)?|postal-codes/actions/change-pc/)|7uzjkl1dj0-dsn\.algolia\.net/1/indexes/products_prod_[a-z0-9]+_es/query)$`)
 
 func canonical(t *testing.T, b []byte) string {
 	t.Helper()
@@ -52,7 +50,13 @@ func tape(t *testing.T, name string) http.RoundTripper {
 			r.Body = io.NopCloser(bytes.NewReader(b))
 		}
 		var x exchange
-		if os.Getenv("MERCADONA_RECORD") == "true" && public.MatchString("https://"+r.URL.Host+r.URL.Path) && r.URL.Scheme == "https" && r.Header.Get("Authorization") == "" {
+		if len(b) == 0 {
+			b = nil
+		}
+		if os.Getenv("MERCADONA_RECORD") == "true" && name == "product" {
+			if !recordable(r, b) {
+				t.Fatal("only the anonymous product request can be recorded")
+			}
 			res, e := http.DefaultTransport.RoundTrip(r)
 			if e != nil {
 				t.Fatal("recording failed")
@@ -62,12 +66,12 @@ func tape(t *testing.T, name string) http.RoundTripper {
 			if e != nil || !json.Valid(data) || res.StatusCode != 200 {
 				t.Fatal("unexpected response while recording")
 			}
-			if regexp.MustCompile(`(?i)"(access_token|refresh_token|token|email|address|phone|customer_id|uuid|userToken|payment_method)"\s*:`).Match(data) {
+			if regexp.MustCompile(`(?i)"(access_token|refresh_?token|credit_card_number|token|email|address|phone|customer_id|uuid|userToken|payment_method)"\s*:`).Match(data) {
 				t.Fatal("sensitive field in fixture")
 			}
 			x = exchange{r.Method, r.URL.String(), b, res.StatusCode, res.Header.Get("X-Customer-Wh"), data}
 			raw, e := json.MarshalIndent(x, "", "  ")
-			if e != nil || os.WriteFile(p, raw, 0600) != nil {
+			if e != nil || os.WriteFile(p, append(raw, 10), 0600) != nil {
 				t.Fatal("fixture write failed")
 			}
 		} else {
@@ -75,7 +79,7 @@ func tape(t *testing.T, name string) http.RoundTripper {
 			if e != nil || json.Unmarshal(raw, &x) != nil {
 				t.Fatal("missing or invalid fixture", name)
 			}
-			if r.Method != x.Method || r.URL.String() != x.URL || canonical(t, b) != canonical(t, x.Body) {
+			if !x.matches(t, r, b) {
 				t.Fatalf("unmatched %s request for %s (expected %s, check path, query and body)", r.Method, name, x.Method)
 			}
 		}
@@ -94,8 +98,40 @@ func TestProductReplay(t *testing.T) {
 }
 func TestRecordingScope(t *testing.T) {
 	for _, path := range []string{"customers/a/cart/", "auth/tokens/", "customers/a/checkouts/1/confirm/"} {
-		if public.MatchString(strings.Join([]string{shop, path}, "")) {
+		r, _ := http.NewRequest("GET", shop+path, nil)
+		if recordable(r, nil) {
 			t.Fatal(path)
 		}
+	}
+}
+
+func recordable(r *http.Request, b []byte) bool {
+	return r.Method == "GET" && r.URL.String() == shop+"products/4241/?lang=es&wh=vlc1" && len(b) == 0 && r.Header.Get("Authorization") == "" && r.Header.Get("Cookie") == ""
+}
+
+func (x exchange) matches(t *testing.T, r *http.Request, b []byte) bool {
+	u, err := url.Parse(x.URL)
+	if err != nil {
+		return false
+	}
+	u.RawQuery = u.Query().Encode()
+	got := *r.URL
+	got.RawQuery = got.Query().Encode()
+	return x.Method == r.Method && u.String() == got.String() && canonical(t, b) == canonical(t, x.Body)
+}
+
+func TestRequestMatching(t *testing.T) {
+	r, _ := http.NewRequest("GET", shop+"products/4241/?lang=es&wh=vlc1", nil)
+	x := exchange{Method: "GET", URL: shop + "products/4241/?wh=vlc1&lang=es"}
+	if !x.matches(t, r, nil) || !recordable(r, nil) {
+		t.Fatal("expected public request")
+	}
+	r.Header.Set("Authorization", "private")
+	if recordable(r, nil) || x.matches(t, r, []byte("{}")) {
+		t.Fatal("unexpected match")
+	}
+	r.URL.Path = "/api/products/1/"
+	if x.matches(t, r, nil) {
+		t.Fatal("wrong product")
 	}
 }

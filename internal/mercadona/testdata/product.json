@@ -1,8 +1,9 @@
 {
   "Method": "GET",
-  "URL": "https://tienda.mercadona.es/api/products/4241/?lang=es&wh=vlc1",
+  "URL": "https://tienda.mercadona.es/api/products/4241/?lang=es\u0026wh=vlc1",
   "Body": null,
   "Status": 200,
+  "Warehouse": "",
   "Response": {
     "id": "4241",
     "ean": "8402001027482",
@@ -16,15 +17,15 @@
     "origin": "España",
     "photos": [
       {
-        "zoom": "https://prod-mercadona.imgix.net/images/3b8cde7b3cb069ee0316029012cf8562.jpg?fit=crop&h=3600&w=3600",
-        "regular": "https://prod-mercadona.imgix.net/images/3b8cde7b3cb069ee0316029012cf8562.jpg?fit=crop&h=600&w=600",
-        "thumbnail": "https://prod-mercadona.imgix.net/images/3b8cde7b3cb069ee0316029012cf8562.jpg?fit=crop&h=300&w=300",
+        "zoom": "https://prod-mercadona.imgix.net/images/3b8cde7b3cb069ee0316029012cf8562.jpg?fit=crop\u0026h=3600\u0026w=3600",
+        "regular": "https://prod-mercadona.imgix.net/images/3b8cde7b3cb069ee0316029012cf8562.jpg?fit=crop\u0026h=600\u0026w=600",
+        "thumbnail": "https://prod-mercadona.imgix.net/images/3b8cde7b3cb069ee0316029012cf8562.jpg?fit=crop\u0026h=300\u0026w=300",
         "perspective": 2
       },
       {
-        "zoom": "https://prod-mercadona.imgix.net/images/3eb95d1e4b1daee2df5e5c85dafbfe38.jpg?fit=crop&h=3600&w=3600",
-        "regular": "https://prod-mercadona.imgix.net/images/3eb95d1e4b1daee2df5e5c85dafbfe38.jpg?fit=crop&h=600&w=600",
-        "thumbnail": "https://prod-mercadona.imgix.net/images/3eb95d1e4b1daee2df5e5c85dafbfe38.jpg?fit=crop&h=300&w=300",
+        "zoom": "https://prod-mercadona.imgix.net/images/3eb95d1e4b1daee2df5e5c85dafbfe38.jpg?fit=crop\u0026h=3600\u0026w=3600",
+        "regular": "https://prod-mercadona.imgix.net/images/3eb95d1e4b1daee2df5e5c85dafbfe38.jpg?fit=crop\u0026h=600\u0026w=600",
+        "thumbnail": "https://prod-mercadona.imgix.net/images/3eb95d1e4b1daee2df5e5c85dafbfe38.jpg?fit=crop\u0026h=300\u0026w=300",
         "perspective": 9
       }
     ],
@@ -40,7 +41,7 @@
           "name": "Aceites del Sur- Coosur S.A."
         },
         {
-          "name": "Borges Agricultural & Industrial Edible Oils, S.A.U."
+          "name": "Borges Agricultural \u0026 Industrial Edible Oils, S.A.U."
         },
         {
           "name": "Compañía Extremeña de Aceites y Cereales S.L."
@@ -70,7 +71,7 @@
     "packaging": "Garrafa",
     "published": true,
     "share_url": "https://tienda.mercadona.es/product/4241/aceite-oliva-04o-hacendado-garrafa",
-    "thumbnail": "https://prod-mercadona.imgix.net/images/3b8cde7b3cb069ee0316029012cf8562.jpg?fit=crop&h=300&w=300",
+    "thumbnail": "https://prod-mercadona.imgix.net/images/3b8cde7b3cb069ee0316029012cf8562.jpg?fit=crop\u0026h=300\u0026w=300",
     "categories": [
       {
         "id": 12,
@@ -128,8 +129,8 @@
     },
     "unavailable_weekdays": [],
     "nutrition_information": {
-      "allergens": " <strong>x99</strong>.",
-      "ingredients": "<p>Ingredientes: Aceite de oliva refinado y Aceite de Oliva Virgen Extra"
+      "allergens": " \u003cstrong\u003ex99\u003c/strong\u003e.",
+      "ingredients": "\u003cp\u003eIngredientes: Aceite de oliva refinado y Aceite de Oliva Virgen Extra"
     },
     "availability_restrictions": null,
     "is_new_arrival": false,
