@@ -35,3 +35,23 @@ func TestLocation(t *testing.T) {
 		t.Fatal(calls)
 	}
 }
+
+func TestCacheExpiry(t *testing.T) {
+	calls := 0
+	c := Catalog{wh: "vlc1", Client: &Client{Transport: transport(func(*http.Request) (*http.Response, error) {
+		calls++
+		return response(200, "{}"), nil
+	})}}
+	for range 2 {
+		if err := c.fetch(t.Context(), "categories/", nil, &struct{}{}, time.Hour); err != nil {
+			t.Fatal(err)
+		}
+		for key, v := range c.cache {
+			v.until = time.Now().Add(-time.Hour)
+			c.cache[key] = v
+		}
+	}
+	if calls != 2 {
+		t.Fatal("stale cache entry reused")
+	}
+}
