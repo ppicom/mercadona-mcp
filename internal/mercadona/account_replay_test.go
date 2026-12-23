@@ -3,7 +3,6 @@ package mercadona
 import (
 	"encoding/json"
 	"flag"
-
 	"io"
 	"net/http"
 	"os"
@@ -28,13 +27,17 @@ func (a *accountTape) replay(r *http.Request) (*http.Response, error) {
 			return nil, e
 		}
 	}
-	if step.Method != r.Method || step.URL != r.URL.String() || canonicalBody(a.t, b) != canonicalBody(a.t, step.Body) {
+	if !step.matchesAccount(a.t, r, b) {
 		a.t.Fatalf("unmatched %s in %s, expected %s %s (check query and body)", r.Method, a.scenario, step.Method, step.URL)
 	}
 	if strings.Contains(step.URL, "/customers/") != (r.Header.Get("Authorization") != "") {
 		a.t.Fatal("unexpected authorization scope")
 	}
-	res := response(step.Status, string(step.Response))
+	body := string(step.Response)
+	if body == "null" {
+		body = ""
+	}
+	res := response(step.Status, body)
 	if step.Warehouse != "" {
 		res.Header.Set("X-Customer-Wh", step.Warehouse)
 	}
@@ -182,5 +185,32 @@ func TestAccountRouteBoundary(t *testing.T) {
 				t.Fatal("unsafe live route", method, path)
 			}
 		}
+	}
+}
+
+func (x exchange) matchesAccount(t *testing.T, r *http.Request, b []byte) bool {
+	if x.Method != r.Method || x.URL != r.URL.String() {
+		return false
+	}
+	if len(b) == 0 {
+		return len(x.Body) == 0 || string(x.Body) == "null"
+	}
+	return json.Valid(b) && canonicalBody(t, b) == canonicalBody(t, x.Body)
+}
+
+func TestRecordedCartMatching(t *testing.T) {
+	step := exchange{URL: shop + "customers/account/cart/?lang=es&wh=vlc1", Method: "PUT", Body: json.RawMessage(`{"id":"cart","version":2,"lines":[]}`)}
+	r, _ := http.NewRequest("PUT", step.URL, nil)
+	if !step.matchesAccount(t, r, []byte(`{"lines":[],"version":2,"id":"cart"}`)) {
+		t.Fatal("key order should not matter")
+	}
+	for _, bad := range []string{`{"id":"wrong","version":2,"lines":[]}`, `{"id":"cart","version":1,"lines":[]}`, `{}`, ""} {
+		if step.matchesAccount(t, r, []byte(bad)) {
+			t.Fatal("unexpected body match")
+		}
+	}
+	r.URL.RawQuery = "lang=es&wh=other"
+	if step.matchesAccount(t, r, step.Body) {
+		t.Fatal("wrong warehouse")
 	}
 }
