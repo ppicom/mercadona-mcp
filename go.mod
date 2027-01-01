@@ -3,8 +3,8 @@ module github.com/ppicom/mercadona-mcp
 go 1.25.0
 
 require (
-	github.com/chromedp/cdproto v0.162.4
-	github.com/chromedp/chromedp v0.24.8
+	github.com/chromedp/cdproto v0.162.8
+	github.com/chromedp/chromedp v0.25.0
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/zalando/go-keyring v0.2.9
 )
